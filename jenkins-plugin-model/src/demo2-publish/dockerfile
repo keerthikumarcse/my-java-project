@@ -1,15 +1,13 @@
 FROM mcr.microsoft.com/dotnet/sdk:7.0 AS builder
 
-WORKDIR /jenkins-plugin-model/src
-COPY jenkins-plugin-model/src/Pi.Math/Pi.Math.csproj ./Pi.Math/
-COPY jenkins-plugin-model/src/Pi.Runtime/Pi.Runtime.csproj ./Pi.Runtime/
-COPY jenkins-plugin-model/src/Pi.Web/Pi.Web.csproj ./Pi.Web/
+WORKDIR /source
+COPY jenkins-plugin-model/src/ ./src/
+RUN dotnet publish ./src/Pi.Web/Pi.Web.csproj -c Release -o /app/publish
 
-WORKDIR /jenkins-plugin-model//src/Pi.Web
-RUN dotnet restore
-
-# app image
 FROM mcr.microsoft.com/dotnet/aspnet:7.0
+
+WORKDIR /app
+COPY --from=builder /app/publish ./
 
 EXPOSE 80
 ENTRYPOINT ["dotnet", "Pi.Web.dll"]
